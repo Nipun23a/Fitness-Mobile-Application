@@ -19,17 +19,17 @@ class _GetStartedScreenState extends State<GetStartedScreen> with SingleTickerPr
 
   final List<Map<String, String>> _onboardingData = [
     {
-      'image': 'assets/images/onboarding1.png',
+      'image': 'assets/images/onboarding1.jpg',
       'title': 'Welcome to Fitness Buddy',
       'description': 'Your personal companion for achieving your fitness goals'
     },
     {
-      'image': 'assets/images/onboarding2.png',
+      'image': 'assets/images/onboarding2.jpg',
       'title': 'Personalized Workouts',
       'description': 'Get customized workout plans tailored to your fitness level and goals'
     },
     {
-      'image': 'assets/images/onboarding3.png',
+      'image': 'assets/images/onboarding3.jpg',
       'title': 'Track Your Progress',
       'description': 'Monitor your improvements and celebrate your achievements'
     },
@@ -88,32 +88,6 @@ class _GetStartedScreenState extends State<GetStartedScreen> with SingleTickerPr
               ),
             ),
           ),
-
-          // Background Shapes
-          Positioned(
-            top: -100,
-            right: -100,
-            child: Container(
-              width: 300,
-              height: 300,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  colors: AppColors.purpleGradient,
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primaryPurple.withOpacity(0.3),
-                    blurRadius: 30,
-                    spreadRadius: 10,
-                  ),
-                ],
-              ),
-            ),
-          ),
-
           Positioned(
             bottom: -120,
             left: -50,
@@ -166,21 +140,26 @@ class _GetStartedScreenState extends State<GetStartedScreen> with SingleTickerPr
                     child: Padding(
                       padding: const EdgeInsets.all(24.0),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+
                         children: [
                           Text(
                             _onboardingData[_currentPage]['title']!,
                             style: const TextStyle(
-                              fontSize: 28,
+                              fontFamily: "PlayfairDisplay",
+                              fontSize: 30,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const SizedBox(height: 15),
+                          const SizedBox(height: 40),
                           Text(
                             _onboardingData[_currentPage]['description']!,
+                            textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontSize: 16,
+                              fontFamily: 'Poppins',
+                              fontSize: 20,
                               color: AppColors.textSecondary,
+
                             ),
                           ),
                           const Spacer(),
@@ -194,7 +173,7 @@ class _GetStartedScreenState extends State<GetStartedScreen> with SingleTickerPr
                             ),
                           ),
 
-                          const SizedBox(height: 30),
+                          const SizedBox(height: 40),
 
                           // Get Started button
                           Container(
@@ -245,7 +224,8 @@ class _GetStartedScreenState extends State<GetStartedScreen> with SingleTickerPr
                                 children: [
                                   Text(
                                     "Already have an account?",
-                                    style: TextStyle(color: AppColors.textSecondary),
+                                    style: TextStyle(color: AppColors.textSecondary,fontFamily: 'Poppins'),
+
                                   ),
                                   TextButton(
                                     onPressed: () {
@@ -256,6 +236,7 @@ class _GetStartedScreenState extends State<GetStartedScreen> with SingleTickerPr
                                       style: TextStyle(
                                         color: AppColors.accentPink,
                                         fontWeight: FontWeight.bold,
+                                        fontFamily: 'Poppins',
                                         decoration: TextDecoration.underline,
                                         decorationColor: AppColors.accentPink,
                                       ),
@@ -284,6 +265,7 @@ class _GetStartedScreenState extends State<GetStartedScreen> with SingleTickerPr
                   child: Text(
                     "Skip",
                     style: TextStyle(
+                      fontFamily: 'Poppins',
                       color: Colors.white,
                       fontWeight: FontWeight.w600,
                       fontSize: 16,
