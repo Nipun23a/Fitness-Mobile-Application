@@ -22,17 +22,17 @@ class _GetStartedScreenState extends State<GetStartedScreen> with SingleTickerPr
     {
       'image': 'assets/images/onboarding1.jpg',
       'title': 'Welcome to Fitness Buddy',
-      'description': 'Your personal companion for achieving your fitness goals'
+      'description': 'Your personal companion for achieving your fitness goals.'
     },
     {
       'image': 'assets/images/onboarding2.jpg',
       'title': 'Personalized Workouts',
-      'description': 'Get customized workout plans tailored to your fitness level and goals'
+      'description': 'Get customized workout plans tailored to your fitness level and goals.'
     },
     {
       'image': 'assets/images/onboarding3.jpg',
       'title': 'Track Your Progress',
-      'description': 'Monitor your improvements and celebrate your achievements'
+      'description': 'Monitor your improvements and celebrate your achievements.'
     },
   ];
 
@@ -151,19 +151,21 @@ class _GetStartedScreenState extends State<GetStartedScreen> with SingleTickerPr
                         children: [
                           Text(
                             _onboardingData[_currentPage]['title']!,
-                            style: GoogleFonts.playfairDisplay(
+                            style: GoogleFonts.josefinSans(
                               fontSize: 30,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 1.2,
                             ),
                           ),
-                          const SizedBox(height: 40),
+                          const SizedBox(height: 20),
                           Text(
                             _onboardingData[_currentPage]['description']!,
                             textAlign: TextAlign.center,
                             style: GoogleFonts.montserrat(
-                              fontSize: 18,
-                              color: AppColors.textSecondary,
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textPrimary,
+                              letterSpacing: 1.2
                             ),
                           ),
                           const Spacer(),
