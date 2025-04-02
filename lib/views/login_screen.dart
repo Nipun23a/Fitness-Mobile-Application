@@ -1,6 +1,7 @@
 import 'package:fitness_buddy_mobile/core/routes.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter/material.dart';
 import '../core/constant.dart';
@@ -246,8 +247,12 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                             const SizedBox(height: 8,),
                             Text(
                               "Log in to continue your fitness journey",
-                              style: Theme.of(context).textTheme.bodyMedium,
-                            ),
+                              style: GoogleFonts.montserrat(
+                                color: AppColors.textSecondary,
+                                fontWeight: FontWeight.bold,
+                              ),
+
+                            )
                           ],
                         ),
                       ),
@@ -315,6 +320,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                     style: TextStyle(
                                       color: AppColors.accentPink,
                                       fontWeight: FontWeight.w600,
+                                      fontFamily: 'Poppins'
                                     ),
                                   ),
                               ),
@@ -352,7 +358,12 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                               children: [
                                 Text(
                                   "Don't have an account?",
-                                  style: TextStyle(color: AppColors.textSecondary),
+                                  style: GoogleFonts.montserrat(
+                                    color: AppColors.textSecondary,
+                                    fontWeight: FontWeight.bold,
+                                    decorationColor: AppColors.accentPink,
+                                  ),
+
                                 ),
                                 TextButton(
                                     onPressed:(){
@@ -360,12 +371,13 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                     },
                                     child: Text(
                                       "Sign Up",
-                                      style: TextStyle(
+                                      style: GoogleFonts.montserrat(
                                         color: AppColors.accentPink,
                                         fontWeight: FontWeight.bold,
                                         decoration: TextDecoration.underline,
                                         decorationColor: AppColors.accentPink,
                                       ),
+
                                     ),
                                 ),
                               ],
@@ -384,10 +396,11 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                           Row(
                             children: [
                               Expanded(child: Divider(color: AppColors.textSecondary.withOpacity(0.3))),
-                              Padding(padding: const EdgeInsets.symmetric(horizontal: 16),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 16),
                                 child: Text(
                                   "OR CONTINUE WITH",
-                                  style: TextStyle(
+                                  style: GoogleFonts.montserrat( // Correct way to use Google Fonts
                                     color: AppColors.textSecondary,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
@@ -396,6 +409,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                               ),
                               Expanded(child: Divider(color: AppColors.textSecondary.withOpacity(0.3))),
                             ],
+
                           ),
                           const SizedBox(height: 20),
                           // Social Login Button
