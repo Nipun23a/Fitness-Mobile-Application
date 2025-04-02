@@ -217,13 +217,14 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                               ),
                             ),
                             const SizedBox(height: 20),
-                            const Text(
+                            Text(
                               "FITNESS BUDDY",
-                              style: TextStyle(
+                              style: GoogleFonts.josefinSans(
                                 fontSize: 36,
-                                fontFamily: "PlayfairDisplay",
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 1.5,
+                                fontWeight: FontWeight.bold, // Adjust as needed
+                                color: AppColors.textPrimary, // Use your color variable or replace with Colors.black
+                                letterSpacing: 1.2, // Optional, for better text spacing
+                                fontStyle: FontStyle.normal, // Use FontStyle.italic if you want italics
                               ),
                             ),
                           ],
@@ -242,7 +243,12 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text("Welcome Back!",
-                              style: Theme.of(context).textTheme.titleLarge,
+                              style: GoogleFonts.josefinSans(
+                                fontSize: 24,
+                                letterSpacing: 1.2,
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             const SizedBox(height: 8,),
                             Text(

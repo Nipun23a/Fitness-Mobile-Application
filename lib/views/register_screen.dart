@@ -1,5 +1,6 @@
 // screens/register_screen.dart
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../core/constant.dart';
 import '../core/helper.dart';
 
@@ -203,13 +204,14 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                             ),
                           ),
                           const SizedBox(height: 16),
-                          const Text(
+                          Text(
                             "FITNESS BUDDY",
-                            style: TextStyle(
+                            style: GoogleFonts.josefinSans(
                               fontSize: 36,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.5,
-                              fontFamily: "PlayfairDisplay",
+                              fontWeight: FontWeight.bold, // Adjust as needed
+                              color: AppColors.textPrimary, // Use your color variable or replace with Colors.black
+                              letterSpacing: 1.2, // Optional, for better text spacing
+                              fontStyle: FontStyle.normal, // Use FontStyle.italic if you want italics
                             ),
                           ),
                         ],
@@ -229,12 +231,20 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                         children: [
                           Text(
                             "Create Account",
-                            style: Theme.of(context).textTheme.titleLarge,
+                            style: GoogleFonts.josefinSans(
+                              fontSize: 24,
+                              letterSpacing: 1.2,
+                              color: AppColors.textPrimary,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             "Join us and start your fitness journey today",
-                            style: Theme.of(context).textTheme.bodyMedium,
+                            style: GoogleFonts.montserrat(
+                              color: AppColors.textSecondary,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ],
                       ),
@@ -396,7 +406,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                                 Expanded(
                                   child: RichText(
                                     text: TextSpan(
-                                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                                      style: GoogleFonts.montserrat(color: AppColors.textSecondary, fontSize: 12,fontWeight: FontWeight.w600),
                                       children: [
                                         const TextSpan(text: "By creating an account, you agree to our "),
                                         TextSpan(
@@ -430,9 +440,9 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                                   shadowColor: Colors.transparent,
                                   elevation: 0,
                                 ),
-                                child: const Text(
+                                child: Text(
                                   "SIGN UP",
-                                  style: TextStyle(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: 1.2,
@@ -447,9 +457,9 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Text(
+                                Text(
                                   "Already have an account? ",
-                                  style: TextStyle(color: AppColors.textSecondary),
+                                  style: GoogleFonts.montserrat(color: AppColors.textSecondary,fontWeight: FontWeight.w600),
                                 ),
                                 TextButton(
                                   onPressed: () {
@@ -457,7 +467,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                                   },
                                   child: Text(
                                     "Log In",
-                                    style: TextStyle(
+                                    style: GoogleFonts.montserrat(
                                       color: AppColors.accentPink,
                                       fontWeight: FontWeight.bold,
                                       decoration: TextDecoration.underline,
