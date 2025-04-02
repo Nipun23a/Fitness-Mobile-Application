@@ -1,5 +1,6 @@
 import 'package:fitness_buddy_mobile/core/routes.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../core/constant.dart';
 import '../core/helper.dart';
 
@@ -114,20 +115,26 @@ class _GetStartedScreenState extends State<GetStartedScreen> with SingleTickerPr
 
           Column(
             children: [
-              // Full screen header image with dark overlay
-              SizedBox(
-                height: headerHeight,
-                child: PageView.builder(
-                  controller: _pageController,
-                  itemCount: _onboardingData.length,
-                  onPageChanged: (index) {
-                    setState(() {
-                      _currentPage = index;
-                    });
-                  },
-                  itemBuilder: (context, index) {
-                    return _buildImageWithOverlay(_onboardingData[index]);
-                  },
+              // Full screen header image with dark overlay and bottom border radius
+              ClipRRect(
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(30),  // Adjust radius as needed
+                  bottomRight: Radius.circular(30),
+                ),
+                child: SizedBox(
+                  height: headerHeight,
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: _onboardingData.length,
+                    onPageChanged: (index) {
+                      setState(() {
+                        _currentPage = index;
+                      });
+                    },
+                    itemBuilder: (context, index) {
+                      return _buildImageWithOverlay(_onboardingData[index]);
+                    },
+                  ),
                 ),
               ),
 
@@ -141,25 +148,22 @@ class _GetStartedScreenState extends State<GetStartedScreen> with SingleTickerPr
                       padding: const EdgeInsets.all(24.0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
-
                         children: [
                           Text(
                             _onboardingData[_currentPage]['title']!,
-                            style: const TextStyle(
-                              fontFamily: "PlayfairDisplay",
+                            style: GoogleFonts.playfairDisplay(
                               fontSize: 30,
                               fontWeight: FontWeight.bold,
+                              letterSpacing: 1.2,
                             ),
                           ),
                           const SizedBox(height: 40),
                           Text(
                             _onboardingData[_currentPage]['description']!,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 20,
+                            style: GoogleFonts.montserrat(
+                              fontSize: 18,
                               color: AppColors.textSecondary,
-
                             ),
                           ),
                           const Spacer(),
@@ -205,11 +209,11 @@ class _GetStartedScreenState extends State<GetStartedScreen> with SingleTickerPr
                                 _currentPage < _onboardingData.length - 1
                                     ? "Next"
                                     : "Get Started",
-                                style: const TextStyle(
-                                  fontSize: 16,
+                                style: GoogleFonts.poppins(
+                                  color: AppColors.textPrimary,
                                   fontWeight: FontWeight.bold,
-                                  fontFamily: "Poppins",
                                   letterSpacing: 1.2,
+                                  fontSize: 16,
                                 ),
                               ),
                             ),
@@ -224,8 +228,10 @@ class _GetStartedScreenState extends State<GetStartedScreen> with SingleTickerPr
                                 children: [
                                   Text(
                                     "Already have an account?",
-                                    style: TextStyle(color: AppColors.textSecondary,fontFamily: 'Poppins'),
-
+                                    style: GoogleFonts.montserrat(
+                                      color: AppColors.textSecondary,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                   TextButton(
                                     onPressed: () {
@@ -233,10 +239,9 @@ class _GetStartedScreenState extends State<GetStartedScreen> with SingleTickerPr
                                     },
                                     child: Text(
                                       "Login",
-                                      style: TextStyle(
+                                      style: GoogleFonts.montserrat(
                                         color: AppColors.accentPink,
                                         fontWeight: FontWeight.bold,
-                                        fontFamily: 'Poppins',
                                         decoration: TextDecoration.underline,
                                         decorationColor: AppColors.accentPink,
                                       ),
@@ -253,7 +258,6 @@ class _GetStartedScreenState extends State<GetStartedScreen> with SingleTickerPr
               ),
             ],
           ),
-
           // Skip button (kept at the top right)
           SafeArea(
             child: Align(
@@ -264,10 +268,9 @@ class _GetStartedScreenState extends State<GetStartedScreen> with SingleTickerPr
                   onPressed: () => _navigateToLogin(),
                   child: Text(
                     "Skip",
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
+                    style: GoogleFonts.montserrat(
                       color: Colors.white,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.bold,
                       fontSize: 16,
                     ),
                   ),
