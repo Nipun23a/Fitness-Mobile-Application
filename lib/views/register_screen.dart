@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/constant.dart';
 import '../core/helper.dart';
+import 'biometric_screen.dart';
+
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -23,9 +25,6 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
   final _confirmPasswordController = TextEditingController();
   bool _isPasswordVisible = false;
   bool _isConfirmPasswordVisible = false;
-  String? _selectedGender;
-
-  final List<String> _genderOptions = ['Male', 'Female', 'Other', 'Prefer not to say'];
 
   @override
   void initState() {
@@ -80,9 +79,20 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
 
   void _handleRegister() {
     if (_formKey.currentState?.validate() ?? false) {
-      // Implement registration logic here
-      Helper.showSnackBar(context, "Registration successful!");
-      // Navigate to login or home screen
+      // Create user data to pass to the next screen
+      final userData = {
+        'name': _nameController.text,
+        'email': _emailController.text,
+        'password': _passwordController.text,
+      };
+
+      // Navigate to the biometrics screen
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => BiometricsScreen(userData: userData),
+        ),
+      );
     }
   }
 
@@ -304,37 +314,6 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
 
                             const SizedBox(height: 20),
 
-                            // Gender dropdown
-                            DropdownButtonFormField<String>(
-                              value: _selectedGender,
-                              decoration: const InputDecoration(
-                                labelText: "Gender",
-                                prefixIcon: Icon(Icons.people_outline, color: AppColors.textSecondary),
-                                labelStyle: TextStyle(color: AppColors.textSecondary),
-                              ),
-                              style: const TextStyle(color: AppColors.textPrimary),
-                              dropdownColor: AppColors.darkCard,
-                              items: _genderOptions.map((gender) {
-                                return DropdownMenuItem(
-                                  value: gender,
-                                  child: Text(gender),
-                                );
-                              }).toList(),
-                              onChanged: (value) {
-                                setState(() {
-                                  _selectedGender = value;
-                                });
-                              },
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return "Please select your gender";
-                                }
-                                return null;
-                              },
-                            ),
-
-                            const SizedBox(height: 20),
-
                             // Password field
                             TextFormField(
                               controller: _passwordController,
@@ -395,38 +374,6 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
 
                             const SizedBox(height: 30),
 
-                            // Terms and conditions
-                            Row(
-                              children: [
-                                Checkbox(
-                                  value: true,
-                                  onChanged: (value) {},
-                                  activeColor: AppColors.primaryPurple,
-                                ),
-                                Expanded(
-                                  child: RichText(
-                                    text: TextSpan(
-                                      style: GoogleFonts.montserrat(color: AppColors.textSecondary, fontSize: 12,fontWeight: FontWeight.w600),
-                                      children: [
-                                        const TextSpan(text: "By creating an account, you agree to our "),
-                                        TextSpan(
-                                          text: "Terms & Conditions",
-                                          style: TextStyle(color: AppColors.accentPink, fontWeight: FontWeight.bold),
-                                        ),
-                                        const TextSpan(text: " and "),
-                                        TextSpan(
-                                          text: "Privacy Policy",
-                                          style: TextStyle(color: AppColors.accentPink, fontWeight: FontWeight.bold),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-
-                            const SizedBox(height: 30),
-
                             // Register button
                             Container(
                               width: double.infinity,
@@ -441,7 +388,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                                   elevation: 0,
                                 ),
                                 child: Text(
-                                  "SIGN UP",
+                                  "NEXT",
                                   style: GoogleFonts.poppins(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
@@ -459,7 +406,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                               children: [
                                 Text(
                                   "Already have an account? ",
-                                  style: GoogleFonts.montserrat(color: AppColors.textSecondary,fontWeight: FontWeight.w600),
+                                  style: GoogleFonts.montserrat(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
                                 ),
                                 TextButton(
                                   onPressed: () {
