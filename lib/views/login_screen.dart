@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../core/constant.dart';
 import '../core/helper.dart';
 
@@ -22,7 +23,9 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+
   bool _isPasswordVisible = false;
+  bool _isLoading = false;
 
 
   @override  
@@ -58,23 +61,76 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     });
   }
 
-  void _handleLogin() async{
-    if(_formKey.currentState?.validate()?? false){
+  void _handleLogin() async {
+    if (_formKey.currentState?.validate() ?? false) {
+      final prefs = await SharedPreferences.getInstance();
       String email = _emailController.text.trim();
       String password = _passwordController.text.trim();
 
-      try{
+      setState(() {
+        _isLoading = true;
+      });
+
+      try {
+        // Sign in with Firebase Auth
         UserCredential userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
-            email: email, password: password
+          email: email,
+          password: password,
         );
-        Helper.showSnackBar(context, "Login successful!");
-      }catch(error){
-        Helper.showSnackBar(context, "Login failed: ${error.toString()}");
-        print("Error: $error");
+
+        String? uid = userCredential.user?.uid;
+
+        if (uid != null) {
+          DocumentSnapshot userDoc = await FirebaseFirestore.instance
+              .collection('users')
+              .doc(uid)
+              .get();
+
+          if (userDoc.exists) {
+            Map<String, dynamic> userData = userDoc.data() as Map<String, dynamic>;
+            await prefs.setString('uid', uid);
+            await prefs.setString('email', email);
+            await prefs.setString('fullName', userData['name'] ?? '');
+            await prefs.setString('gender', userData['gender'] ?? '');
+            await prefs.setDouble('height', userData['height'] ?? '');
+            await prefs.setDouble('weight', userData['weight'] ?? '');
+            await prefs.setInt('age', userData['age'] ?? '');
+
+            Helper.showSnackBar(context, "Welcome back, ${userData['name']}!");
+
+            // Navigate if needed
+            Navigator.pushReplacementNamed(context, '/home');
+          } else {
+            Helper.showSnackBar(context, "User data not found in Firestore.");
+          }
+        } else {
+          Helper.showSnackBar(context, "Login failed: Invalid user ID.");
+        }
+
+      } on FirebaseAuthException catch (e) {
+        String message;
+        switch (e.code) {
+          case 'user-not-found':
+            message = 'No user found for that email.';
+            break;
+          case 'wrong-password':
+            message = 'Wrong password provided.';
+            break;
+          default:
+            message = 'Login failed: ${e.message}';
+        }
+        Helper.showSnackBar(context, message);
+      } catch (error) {
+        Helper.showSnackBar(context, "Unexpected error: ${error.toString()}");
+      } finally {
+        setState(() {
+          _isLoading = false;
+        });
       }
     }
   }
-  
+
+
   // Google Sign in function
   Future<void> _handleGoogleSignIn() async {
     try{
