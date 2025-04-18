@@ -5,6 +5,7 @@ class WorkoutModel {
   int duration;
   int caloriesBurned;
   List<Map<String, dynamic>> exercises;
+  String? fitnessLevel;
 
   WorkoutModel({
     required this.id,
@@ -13,6 +14,7 @@ class WorkoutModel {
     required this.duration,
     required this.caloriesBurned,
     required this.exercises,
+    required this.fitnessLevel,
   });
 
   // Convert Object to the Map
@@ -22,6 +24,7 @@ class WorkoutModel {
       'name': name,
       'category': category,
       'duration': duration,
+      'fitnessLevel':fitnessLevel,
       'caloriesBurned': caloriesBurned,
       'exercises':
           exercises
@@ -31,7 +34,7 @@ class WorkoutModel {
                   'image': exercise['image'],
                   'duration': {
                     'minutes': exercise['duration']['minutes'],
-                    'seconds': exercise['duratopm']['seconds'],
+                    'seconds': exercise['duration']['seconds'],
                   },
                 },
               )
@@ -48,6 +51,7 @@ class WorkoutModel {
       category: map['category'],
       duration: map['duration'],
       caloriesBurned: map['caloriesBurned'],
+      fitnessLevel: map['fitnessLevel'],
       exercises: List<Map<String, dynamic>>.from(
         map['exercises'].map(
           (exercise) => {

@@ -6,7 +6,8 @@ class UserModel {
   double height; // in cm
   double weight; // in kg
   String gender;
-  String? profileImage;
+
+  String? fitnessLevel;
 
   UserModel({
     required this.uid,
@@ -16,7 +17,7 @@ class UserModel {
     required this.height,
     required this.weight,
     required this.gender,
-    this.profileImage,
+    this.fitnessLevel,
   });
 
   // Convert object to Map (for Firebase storage)
@@ -29,7 +30,7 @@ class UserModel {
       'height': height,
       'weight': weight,
       'gender': gender,
-      'profileImage': profileImage,
+      'fitness_level' : fitnessLevel,
     };
   }
 
@@ -43,7 +44,7 @@ class UserModel {
       height: map['height'],
       weight: map['weight'],
       gender: map['gender'],
-      profileImage: map['profileImage'],
+      fitnessLevel: map['fitnessLevel'],
     );
   }
 

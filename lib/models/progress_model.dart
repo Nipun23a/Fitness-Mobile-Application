@@ -5,6 +5,7 @@ class ProgressModel {
   int caloriesBurned;
   double weight;
 
+
   ProgressModel({
     required this.userId,
     required this.date,

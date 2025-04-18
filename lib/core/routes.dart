@@ -1,7 +1,11 @@
+import 'package:fitness_buddy_mobile/views/chatbot_screen.dart';
 import 'package:fitness_buddy_mobile/views/getStart_screen.dart';
+import 'package:fitness_buddy_mobile/views/progress_screen.dart';
 import 'package:fitness_buddy_mobile/views/register_screen.dart';
+import 'package:fitness_buddy_mobile/views/workout_screen.dart';
 import 'package:flutter/material.dart';
 import '../views/dashboard_screen.dart';
+import '../views/layout_screen.dart';
 import '../views/login_screen.dart';
 
 class Routes {
@@ -22,7 +26,10 @@ class Routes {
       getStart:(context) => const GetStartedScreen(),
       login:(context) => const LoginScreen(),
       register: (context) => const RegisterScreen(),
-      home : (context) => const DashboardScreen(),
+      home : (context) => const LayoutScreen(),
+      workouts: (context) => const WorkoutScreen(),
+      progress : (context) => const ProgressScreen(),
+      chatbot : (context) => const ChatbotScreen(),
     };
   }
 }

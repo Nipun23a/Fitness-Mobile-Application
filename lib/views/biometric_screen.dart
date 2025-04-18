@@ -139,7 +139,7 @@ class _BiometricsScreenState extends State<BiometricsScreen> with SingleTickerPr
           height: double.parse(_heightController.text),
           weight: double.parse(_weightController.text),
           gender: _selectedGender!,
-          profileImage: null, // Can be updated later
+          fitnessLevel: 'Beginner', // Can be updated later
         );
 
         // Save user data in Firestore
