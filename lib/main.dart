@@ -24,7 +24,7 @@ void main() async {
   final progressSeeder = ProgressSeeder();
   await userSeeder.seedUsers();
   //await workoutSeeder.seedWorkout();
-  //await progressSeeder.seedProgress();
+  await progressSeeder.seedProgress();
   runApp(const MyApp());
 }
 
