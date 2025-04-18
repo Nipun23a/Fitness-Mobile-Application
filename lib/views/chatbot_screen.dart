@@ -1,3 +1,4 @@
+import 'package:fitness_buddy_mobile/models/chat_model.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -13,15 +14,20 @@ class ChatbotScreen extends StatefulWidget {
   State<ChatbotScreen> createState() => _ChatbotScreenState();
 }
 
-class _ChatbotScreenState extends State<ChatbotScreen> {
+class _ChatbotScreenState extends State<ChatbotScreen> with SingleTickerProviderStateMixin {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  final List<ChatMessage> _messages = [];
+  final List<ChatMessageModel> _messages = [];
   bool _isTyping = false;
   late GenerativeModel _model;
   late ChatSession _chatSession;
   late DatabaseReference _chatRef;
   late String _userId;
+
+  // Animation controllers similar to login screen
+  late AnimationController _animationController;
+  late Animation<double> _fadeAnimation;
+  late Animation<Offset> _slideAnimation;
 
   @override
   void initState() {
@@ -29,10 +35,32 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     _userId = FirebaseAuth.instance.currentUser?.uid ?? 'anonymous';
     _chatRef = FirebaseDatabase.instance.ref().child('chats').child(_userId);
 
+    // Initialize animations just like login screen
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+
+    _fadeAnimation = Tween<double>(
+        begin: 0.0,
+        end: 1.0
+    ).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
+    );
+
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.5),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
+    );
+
+    _animationController.forward();
+
     // Initialize Gemini model (formerly Bard)
     _model = GenerativeModel(
       model: 'gemini-2.0-flash',
-      apiKey: 'API KEY ', // Store this securely
+      apiKey: '# ', // Store this securely
     );
 
     _chatSession = _model.startChat(
@@ -51,6 +79,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   void dispose() {
     _messageController.dispose();
     _scrollController.dispose();
+    _animationController.dispose();
     super.dispose();
   }
 
@@ -63,9 +92,9 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
       if (snapshot.exists) {
         final data = snapshot.value as Map<dynamic, dynamic>;
 
-        List<ChatMessage> loadedMessages = [];
+        List<ChatMessageModel> loadedMessages = [];
         data.forEach((key, value) {
-          final message = ChatMessage(
+          final message = ChatMessageModel(
             text: value['text'],
             isUser: value['isUser'],
             timestamp: DateTime.fromMillisecondsSinceEpoch(value['timestamp']),
@@ -91,7 +120,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   Future<void> _sendMessage(String text) async {
     if (text.trim().isEmpty) return;
 
-    final userMessage = ChatMessage(
+    final userMessage = ChatMessageModel(
       text: text,
       isUser: true,
       timestamp: DateTime.now(),
@@ -111,7 +140,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
         Content.text(text),
       );
 
-      final botMessage = ChatMessage(
+      final botMessage = ChatMessageModel(
         text: response.text ?? "Sorry, I couldn't process that request.",
         isUser: false,
         timestamp: DateTime.now(),
@@ -131,7 +160,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   }
 
   // Save message to Firebase Realtime Database
-  Future<void> _saveMessageToFirebase(ChatMessage message) async {
+  Future<void> _saveMessageToFirebase(ChatMessageModel message) async {
     try {
       // Create a new entry with a unique key
       final newMessageRef = _chatRef.push();
@@ -160,127 +189,229 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF121212),
-              Color(0xFF1E1E2E),
-            ],
-          ),
-        ),
-        child: Column(
-          children: [
-            Expanded(
-              child: _messages.isEmpty
-                  ? _buildWelcomeMessage()
-                  : ListView.builder(
-                controller: _scrollController,
-                padding: const EdgeInsets.all(16),
-                itemCount: _messages.length,
-                itemBuilder: (context, index) {
-                  return _buildMessageBubble(_messages[index]);
-                },
+      body: Stack(
+        children: [
+          // Background gradient - same as login screen
+          Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFF121212),
+                  Color(0xFF1E1E2E),
+                ],
               ),
             ),
-            if (_isTyping)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.darkCard,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: Row(
-                        children: [
-                          const SizedBox(width: 8),
-                          SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(AppColors.accentPink),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Typing...',
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+          ),
+
+          // Background Shape - top right circle, same as login screen
+          Positioned(
+            top: -100,
+            right: -100,
+            child: Container(
+              width: 300,
+              height: 300,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  colors: AppColors.purpleGradient,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primaryPurple.withOpacity(0.3),
+                    blurRadius: 30,
+                    spreadRadius: 10,
+                  ),
+                ],
               ),
-            _buildMessageInput(),
-          ],
-        ),
+            ),
+          ),
+
+          // Background Shape - bottom left circle, same as login screen
+          Positioned(
+            bottom: -120,
+            left: -50,
+            child: Container(
+              width: 250,
+              height: 250,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  colors: AppColors.accentGradient,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.accentPink.withOpacity(0.3),
+                    blurRadius: 30,
+                    spreadRadius: 10,
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // Main content
+          SafeArea(
+            child: Column(
+              children: [
+                if (_messages.isEmpty)
+                  FadeTransition(
+                    opacity: _fadeAnimation,
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 30),
+                        Container(
+                          width: 120,
+                          height: 120,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.darkCard,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.primaryPurple.withOpacity(0.2),
+                                blurRadius: 20,
+                                spreadRadius: 5,
+                              ),
+                            ],
+                          ),
+                          child: ClipOval(
+                            child: Image.asset(
+                              "assets/icons/logo.png",
+                              fit: BoxFit.cover,
+                              width: 110,
+                              height: 110,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Text(
+                          "FITNESS BUDDY",
+                          style: GoogleFonts.josefinSans(
+                            fontSize: 36,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                // Messages and input area
+                Expanded(
+                  child: _messages.isEmpty
+                      ? _buildWelcomeMessage()
+                      : ListView.builder(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.all(16),
+                    itemCount: _messages.length,
+                    itemBuilder: (context, index) {
+                      return _buildMessageBubble(_messages[index]);
+                    },
+                  ),
+                ),
+
+                // Typing indicator
+                if (_isTyping)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.darkCard,
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          child: Row(
+                            children: [
+                              const SizedBox(width: 8),
+                              SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.accentPink),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Typing...',
+                                style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                // Input field with animation
+                SlideTransition(
+                  position: _slideAnimation,
+                  child: FadeTransition(
+                    opacity: _fadeAnimation,
+                    child: _buildMessageInput(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildWelcomeMessage() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 100,
-            height: 100,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.darkCard,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primaryPurple.withOpacity(0.2),
-                  blurRadius: 20,
-                  spreadRadius: 5,
+    return SlideTransition(
+      position: _slideAnimation,
+      child: FadeTransition(
+        opacity: _fadeAnimation,
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 40),
+              Text(
+                "Your Personal Coach!",
+                style: GoogleFonts.josefinSans(
+                  fontSize: 24,
+                  letterSpacing: 1.2,
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.bold,
                 ),
-              ],
-            ),
-            child: ClipOval(
-              child: Image.asset(
-                "assets/icons/logo.png",
-                fit: BoxFit.cover,
-                width: 90,
-                height: 90,
               ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'Your Fitness Coach',
-            style: GoogleFonts.josefinSans(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Text(
-              'Ask me anything about workouts, nutrition, or fitness goals. I\'m here to guide you!',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.montserrat(
-                fontSize: 16,
-                color: AppColors.textSecondary,
+              const SizedBox(height: 8),
+              Text(
+                "Ask me anything about workouts, nutrition, or fitness goals. I'm here to guide you!",
+                style: GoogleFonts.montserrat(
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
+              const SizedBox(height: 40),
+              Text(
+                "Try asking:",
+                style: GoogleFonts.montserrat(
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 16),
+              _buildSuggestionChips(),
+            ],
           ),
-          const SizedBox(height: 32),
-          _buildSuggestionChips(),
-        ],
+        ),
       ),
     );
   }
@@ -295,35 +426,42 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
 
     return Wrap(
       spacing: 8,
-      runSpacing: 8,
-      alignment: WrapAlignment.center,
+      runSpacing: 12,
       children: suggestions.map((suggestion) {
-        return ActionChip(
-          backgroundColor: AppColors.darkCard,
-          side: BorderSide(color: AppColors.primaryPurple),
-          label: Text(
-            suggestion,
-            style: GoogleFonts.montserrat(
-              color: AppColors.textSecondary,
-              fontSize: 12,
+        return Container(
+          decoration: Helper.gradientBoxDecoration(AppColors.purpleGradient),
+          child: ActionChip(
+            backgroundColor: Colors.transparent,
+            label: Text(
+              suggestion,
+              style: GoogleFonts.montserrat(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
             ),
+            onPressed: () => _sendMessage(suggestion),
           ),
-          onPressed: () => _sendMessage(suggestion),
         );
       }).toList(),
     );
   }
 
-  Widget _buildMessageBubble(ChatMessage message) {
+  Widget _buildMessageBubble(ChatMessageModel message) {
     return Align(
       alignment: message.isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 8),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: message.isUser
-              ? AppColors.primaryPurple
-              : AppColors.darkCard,
+          gradient: message.isUser
+              ? const LinearGradient(
+            colors: AppColors.purpleGradient,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          )
+              : null,
+          color: message.isUser ? null : AppColors.darkCard,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
@@ -372,12 +510,11 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.darkCard,
+        color: Colors.transparent,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, -2),
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 5,
           ),
         ],
       ),
@@ -387,7 +524,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: AppColors.darkBackground,
+                color: AppColors.darkCard,
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(color: AppColors.textSecondary.withOpacity(0.3)),
               ),
@@ -419,7 +556,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
               onPressed: _isTyping
                   ? null
                   : () => _sendMessage(_messageController.text),
-              icon: Icon(
+              icon: const Icon(
                 Icons.send_rounded,
                 color: Colors.white,
               ),
@@ -430,17 +567,4 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
       ),
     );
   }
-}
-
-// Model for chat messages
-class ChatMessage {
-  final String text;
-  final bool isUser;
-  final DateTime timestamp;
-
-  ChatMessage({
-    required this.text,
-    required this.isUser,
-    required this.timestamp,
-  });
 }
