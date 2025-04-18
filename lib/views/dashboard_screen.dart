@@ -23,27 +23,6 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
 
   final List<Map<String, dynamic>> _featureCards = [
     {
-      'title': 'Personalized Workouts',
-      'description': 'Custom workouts based on your goals',
-      'icon': Icons.fitness_center,
-      'color': AppColors.primaryPurple,
-      'route': Routes.workouts,
-    },
-    {
-      'title': 'AI Coach',
-      'description': 'Get instant fitness guidance',
-      'icon': Icons.chat_bubble_outline,
-      'color': AppColors.accentPink,
-      'route': Routes.chatbot,
-    },
-    {
-      'title': 'Progress Tracker',
-      'description': 'See your fitness journey stats',
-      'icon': Icons.bar_chart,
-      'color': AppColors.primaryBlue,
-      'route': Routes.progress,
-    },
-    {
       'title': 'BMI Calculator',
       'description': 'Monitor your health metrics',
       'icon': Icons.health_and_safety_outlined,
@@ -96,10 +75,15 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+
     return FadeTransition(
       opacity: _fadeAnimation,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: EdgeInsets.symmetric(
+          horizontal: screenWidth < 600 ? 16.0 : 32.0,
+          vertical: 16.0,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -109,17 +93,14 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
             const SizedBox(height: 24),
             _buildSectionTitle("Features"),
             const SizedBox(height: 16),
-            _buildFeatureCards(),
+            _buildResponsiveFeatureCards(screenWidth),
             const SizedBox(height: 24),
-            _buildSectionTitle('Quick Stats'),
-            const SizedBox(height: 16),
-            _buildStatsRow(),
-            const SizedBox(height: 50),
           ],
         ),
       ),
     );
   }
+
 
   Widget _buildWelcomeSection() {
     return Column(
@@ -284,26 +265,31 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
     );
   }
 
-  Widget _buildFeatureCards() {
-    return SizedBox(
-      height: 160,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        itemCount: _featureCards.length,
-        itemBuilder: (context, index) {
-          return _buildFeatureCard(
-            title: _featureCards[index]['title'],
-            description: _featureCards[index]['description'],
-            icon: _featureCards[index]['icon'],
-            color: _featureCards[index]['color'],
-            onTap: () {
-              Navigator.pushNamed(context, _featureCards[index]['route']);
-            },
-          );
-        },
-      ),
+  Widget _buildResponsiveFeatureCards(double screenWidth) {
+    final isSmallScreen = screenWidth < 600;
+    final cardWidth = isSmallScreen
+        ? screenWidth - 32 // full width minus padding
+        : (screenWidth / 2) - 32; // fit 2 cards in a row with spacing
+
+    return Wrap(
+      spacing: 16,
+      runSpacing: 16,
+      children: _featureCards.map((card) {
+        return _buildFeatureCard(
+          title: card['title'],
+          description: card['description'],
+          icon: card['icon'],
+          color: card['color'],
+          onTap: () {
+            Navigator.pushNamed(context, card['route']);
+          },
+          cardWidth: cardWidth,
+        );
+      }).toList(),
     );
   }
+
+
 
   Widget _buildFeatureCard({
     required String title,
@@ -311,11 +297,12 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
     required IconData icon,
     required Color color,
     required VoidCallback onTap,
+    required double cardWidth,
   }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 150,
+        width: cardWidth,
         margin: const EdgeInsets.only(right: 16),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -370,91 +357,8 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
     );
   }
 
-  Widget _buildStatsRow() {
-    return Row(
-      children: [
-        Expanded(
-          child: _buildStatCard(
-            title: "Week Streak",
-            value: "4",
-            icon: Icons.local_fire_department,
-            color: AppColors.accentPink,
-          ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: _buildStatCard(
-            title: "Calories Burned",
-            value: "2,540",
-            icon: Icons.whatshot,
-            color: AppColors.primaryBlue,
-          ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: _buildStatCard(
-            title: "Workouts",
-            value: "12",
-            icon: Icons.fitness_center,
-            color: AppColors.accentTeal,
-          ),
-        ),
-      ],
-    );
-  }
 
-  Widget _buildStatCard({
-    required String title,
-    required String value,
-    required IconData icon,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.darkCard,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
-            spreadRadius: 1,
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                icon,
-                color: color,
-                size: 16,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                title,
-                style: GoogleFonts.montserrat(
-                  color: AppColors.textSecondary,
-                  fontSize: 12,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: GoogleFonts.josefinSans(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.bold,
-              fontSize: 20,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+
+
+
 }

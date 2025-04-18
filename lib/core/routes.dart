@@ -3,10 +3,11 @@ import 'package:fitness_buddy_mobile/views/chatbot_screen.dart';
 import 'package:fitness_buddy_mobile/views/getStart_screen.dart';
 import 'package:fitness_buddy_mobile/views/progress_screen.dart';
 import 'package:fitness_buddy_mobile/views/register_screen.dart';
+import 'package:fitness_buddy_mobile/views/resource_screen.dart';
 import 'package:fitness_buddy_mobile/views/workout_screen.dart';
 import 'package:flutter/material.dart';
 import '../views/dashboard_screen.dart';
-import '../views/layout_screen.dart';
+import '../views/layout/layout_screen.dart';
 import '../views/login_screen.dart';
 import '../views/profile_screen.dart';
 
@@ -34,6 +35,7 @@ class Routes {
       chatbot : (context) => const ChatbotScreen(),
       bmiCalculator: (context) => const BMICalculatorScreen(),
       profile : (context) => const ProfileScreen(),
+      resources: (context) => const ResourcesScreen(),
     };
   }
 }

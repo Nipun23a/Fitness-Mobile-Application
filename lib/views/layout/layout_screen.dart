@@ -1,16 +1,12 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:fitness_buddy_mobile/views/chatbot_screen.dart';
 import 'package:fitness_buddy_mobile/views/dashboard_screen.dart';
 import 'package:fitness_buddy_mobile/views/progress_screen.dart';
-import 'package:fitness_buddy_mobile/views/settings_screen.dart'; // Add this import
+import 'package:fitness_buddy_mobile/views/settings_screen.dart';
 import 'package:fitness_buddy_mobile/views/workout_screen.dart';
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/constant.dart';
 
-import '../core/constant.dart';
-import '../core/helper.dart';
-import '../core/routes.dart';
 
 class LayoutScreen extends StatefulWidget {
   const LayoutScreen({super.key});
@@ -27,7 +23,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
     const WorkoutScreen(),
     const ChatbotScreen(),
     const ProgressScreen(),
-    const SettingsScreen(), // Add the new settings screen
+    const SettingsScreen(),
   ];
 
   @override
