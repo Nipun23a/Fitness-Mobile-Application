@@ -1,5 +1,5 @@
 class UserModel {
-  String uid;
+  String? uid;
   String name;
   String email;
   int age;
@@ -10,7 +10,7 @@ class UserModel {
   String? fitnessLevel;
 
   UserModel({
-    required this.uid,
+    this.uid,
     required this.name,
     required this.email,
     required this.age,

@@ -1,150 +1,86 @@
+import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:path/path.dart' as path;
+import 'package:uuid/uuid.dart';
+import 'dart:typed_data';
 
 import '../models/workout_model.dart';
 
 class WorkoutSeeder {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final _storage = FirebaseStorage.instance;
+  final _firestore = FirebaseFirestore.instance;
 
-  // Seeder function
-  Future<void> seedWorkouts() async {
-    try {
-      // Define the workouts with different fitness levels
-      List<WorkoutModel> workouts = [
-        // Beginner Level Workouts
-        WorkoutModel(
-          id: '1',
-          name: 'Beginner Full Body Workout',
-          category: 'Strength',
-          duration: 45,
-          caloriesBurned: 300,
-          exercises: [
-            {
-              'name': 'Push Up',
-              'image': 'push_up_image_url',
-              'duration': {'minutes': 2, 'seconds': 0},
-            },
-            {
-              'name': 'Squats',
-              'image': 'squats_image_url',
-              'duration': {'minutes': 3, 'seconds': 0},
-            },
-            {
-              'name': 'Jumping Jacks',
-              'image': 'jumping_jacks_image_url',
-              'duration': {'minutes': 2, 'seconds': 30},
-            },
-            {
-              'name': 'Plank',
-              'image': 'plank_image_url',
-              'duration': {'minutes': 1, 'seconds': 30},
-            },
-            {
-              'name': 'Lunges',
-              'image': 'lunges_image_url',
-              'duration': {'minutes': 3, 'seconds': 0},
-            },
-            {
-              'name': 'Mountain Climbers',
-              'image': 'mountain_climbers_image_url',
-              'duration': {'minutes': 2, 'seconds': 30},
-            },
-          ],
-          fitnessLevel: 'Beginner',
-        ),
+  final List<String> gifNames = [
+    'bicycle_crunches',
+    'burpees',
+    'calf_raise',
+    'crunches',
+    'glute_kick',
+    'jumping_jacks',
+    'plank',
+    'side_bend',
+    'sit_ups',
+    'squat_jumps',
+    'squat',
+    'step_ups',
+    'wall_sits',
+    'pushups',
+    'curtsy_lunges',
+    'lunges',
+    'side_lunges',
+    'pile_squats',
+  ];
 
-        // Intermediate Level Workouts
-        WorkoutModel(
-          id: '2',
-          name: 'Intermediate Strength Workout',
-          category: 'Strength',
-          duration: 60,
-          caloriesBurned: 500,
-          exercises: [
-            {
-              'name': 'Push Up',
-              'image': 'push_up_image_url',
-              'duration': {'minutes': 3, 'seconds': 0},
-            },
-            {
-              'name': 'Burpees',
-              'image': 'burpees_image_url',
-              'duration': {'minutes': 4, 'seconds': 0},
-            },
-            {
-              'name': 'Squats',
-              'image': 'squats_image_url',
-              'duration': {'minutes': 3, 'seconds': 0},
-            },
-            {
-              'name': 'Plank',
-              'image': 'plank_image_url',
-              'duration': {'minutes': 2, 'seconds': 0},
-            },
-            {
-              'name': 'Lunges',
-              'image': 'lunges_image_url',
-              'duration': {'minutes': 3, 'seconds': 0},
-            },
-            {
-              'name': 'Jumping Jacks',
-              'image': 'jumping_jacks_image_url',
-              'duration': {'minutes': 3, 'seconds': 0},
-            },
-          ],
-          fitnessLevel: 'Intermediate',
-        ),
+  Future<void> seedWorkout() async {
+    final allExercises = await _uploadExercises(); // Upload all exercises once
 
-        // Hard Level Workouts
-        WorkoutModel(
-          id: '3',
-          name: 'Advanced HIIT Workout',
-          category: 'HIIT',
-          duration: 75,
-          caloriesBurned: 700,
-          exercises: [
-            {
-              'name': 'Burpees',
-              'image': 'burpees_image_url',
-              'duration': {'minutes': 4, 'seconds': 0},
-            },
-            {
-              'name': 'High Knees',
-              'image': 'high_knees_image_url',
-              'duration': {'minutes': 3, 'seconds': 30},
-            },
-            {
-              'name': 'Push Up',
-              'image': 'push_up_image_url',
-              'duration': {'minutes': 4, 'seconds': 0},
-            },
-            {
-              'name': 'Mountain Climbers',
-              'image': 'mountain_climbers_image_url',
-              'duration': {'minutes': 4, 'seconds': 0},
-            },
-            {
-              'name': 'Squats',
-              'image': 'squats_image_url',
-              'duration': {'minutes': 4, 'seconds': 0},
-            },
-            {
-              'name': 'Plank',
-              'image': 'plank_image_url',
-              'duration': {'minutes': 3, 'seconds': 0},
-            },
-          ],
-          fitnessLevel: 'Hard',
-        ),
-      ];
+    final levelsWithCounts = {
+      'Beginner': 8,
+      'Intermediate': 10,
+      'Hard': allExercises.length,
+    };
 
-      // Loop through each workout and add it to Firestore
-      for (WorkoutModel workout in workouts) {
-        await _firestore.collection('workouts').doc(workout.id).set(workout.toMap());
-      }
+    for (var entry in levelsWithCounts.entries) {
+      final level = entry.key;
+      final count = entry.value;
 
-      print('Workouts seeded successfully!');
-    } catch (e) {
-      print('Error seeding workouts: $e');
+      final selectedExercises = allExercises.sublist(0, count);
+
+      final workout = WorkoutModel(
+        id: const Uuid().v4(),
+        name: 'Full Body $level Workout',
+        category: 'Full Body',
+        duration: 30,
+        caloriesBurned: 200,
+        fitnessLevel: level,
+        exercises: selectedExercises,
+      );
+
+      await _firestore.collection('workouts').doc(workout.id).set(workout.toMap());
+      print('Workout seeded for $level');
     }
+  }
+
+  Future<List<Map<String, dynamic>>> _uploadExercises() async {
+    List<Map<String, dynamic>> exercises = [];
+
+    for (String name in gifNames) {
+      final gifPath = 'assets/gifs/$name.gif';
+      final Uint8List bytes = await rootBundle.load(gifPath).then((bd) => bd.buffer.asUint8List());
+
+      final ref = _storage.ref().child('exercise_gifs/$name.gif');
+      final task = await ref.putData(bytes, SettableMetadata(contentType: 'image/gif'));
+      final imageUrl = await task.ref.getDownloadURL();
+
+      exercises.add({
+        'name': name.replaceAll('_', ' ').toUpperCase(),
+        'image': imageUrl,
+        'duration': {'minutes': 0, 'seconds': 30},
+      });
+    }
+
+    return exercises;
   }
 }

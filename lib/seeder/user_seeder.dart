@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:uuid/uuid.dart';
 import '../models/user_model.dart';
 
 
@@ -12,7 +13,7 @@ class UserSeeder {
     // List of users to add
     List<UserModel> users = [
       UserModel(
-        uid: '1',
+        uid: const Uuid().v4(),
         name: 'John Doe',
         email: 'john.doe@example.com',
         age: 30,
@@ -22,7 +23,7 @@ class UserSeeder {
         fitnessLevel: 'Intermediate',
       ),
       UserModel(
-        uid: '2',
+        uid: const Uuid().v4(),
         name: 'Jane Smith',
         email: 'jane.smith@example.com',
         age: 25,
@@ -30,6 +31,16 @@ class UserSeeder {
         weight: 55,
         gender: 'Female',
         fitnessLevel: 'Beginner',
+      ),
+      UserModel(
+          uid: const Uuid().v4(),
+          name: 'Johnny Silva',
+          email: 'johnnysilva@example.com',
+          age: 22,
+          height: 150,
+          weight: 60,
+          gender: 'Male',
+          fitnessLevel: 'Hard'
       ),
     ];
 

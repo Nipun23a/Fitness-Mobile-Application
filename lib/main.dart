@@ -1,4 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:fitness_buddy_mobile/seeder/fitness_seeder.dart';
+import 'package:fitness_buddy_mobile/seeder/user_seeder.dart';
+import 'package:fitness_buddy_mobile/seeder/workout_seeder.dart';
 import 'firebase_options.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +19,12 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  final userSeeder = UserSeeder();
+  final workoutSeeder = WorkoutSeeder();
+  final progressSeeder = ProgressSeeder();
+  await userSeeder.seedUsers();
+  //await workoutSeeder.seedWorkout();
+  //await progressSeeder.seedProgress();
   runApp(const MyApp());
 }
 
