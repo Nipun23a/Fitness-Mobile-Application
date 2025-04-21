@@ -19,6 +19,7 @@ class Routes {
   static const String initial = getStart;
   static const String profile = '/profile';
   static const String workouts = '/workouts';
+  static const String workoutDetails = '/workout-details';
   static const String bmiCalculator = '/bmi';
   static const String resources = '/resources';
   static const String chatbot = '/chatbot';

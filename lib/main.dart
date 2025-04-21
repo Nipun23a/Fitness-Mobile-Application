@@ -16,12 +16,15 @@ void main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  final userSeeder = UserSeeder();
-  final workoutSeeder = WorkoutSeeder();
-  final progressSeeder = ProgressSeeder();
+  // Check if Firebase is already initialized
+  if (Firebase.apps.isEmpty) {
+    await Firebase.initializeApp();
+  } else {
+    Firebase.app(); // Use the existing initialized app
+  }
+  //final userSeeder = UserSeeder();
+  //final workoutSeeder = WorkoutSeeder();
+  //final progressSeeder = ProgressSeeder();
   //await userSeeder.seedUsers();
   //await workoutSeeder.seedWorkout();
   //await progressSeeder.seedProgress();

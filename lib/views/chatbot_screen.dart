@@ -60,7 +60,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> with SingleTickerProvider
     // Initialize Gemini model (formerly Bard)
     _model = GenerativeModel(
       model: 'gemini-2.0-flash',
-      apiKey: '# ', // Store this securely
+      apiKey: 'AIzaSyDAGkPnsZTLr_x5gSUr9PsLPIQgH39PIrw ', // Store this securely
     );
 
     _chatSession = _model.startChat(

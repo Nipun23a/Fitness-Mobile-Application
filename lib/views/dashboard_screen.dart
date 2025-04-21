@@ -1,9 +1,14 @@
+import 'dart:math';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fitness_buddy_mobile/views/workoutdetail_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constant.dart';
 import '../core/routes.dart';
+import '../models/workout_model.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -16,10 +21,15 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   String _userName = 'Fitness Buddy';
+  String _userFitnessLevel = '';
   String _userGender = '';
   double _userWeight = 70.55;
   double _userHeight = 170.44;
   int _userAge = 22;
+
+  WorkoutModel? _todayWorkout;
+  bool _isLoading = true;
+  String? _error;
 
   final List<Map<String, dynamic>> _featureCards = [
     {
@@ -48,7 +58,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
     );
 
     _animationController.forward();
-    _loadUserData();
+    _loadUserData().then((_) => _fetchWorkoutForUser());
   }
 
   @override
@@ -66,6 +76,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
         _userGender = prefs.getString('gender') ?? '';
         _userHeight = prefs.getDouble('height') ?? 170.44;
         _userWeight = prefs.getDouble('weight') ?? 70.55;
+        _userFitnessLevel = prefs.getString('fitness_level') ?? 'Beginner';
         _userAge = prefs.getInt('age') ?? 22;
       });
     } catch (error) {
@@ -134,7 +145,113 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
     );
   }
 
+  Widget _buildWorkoutStat(String value, String label) {
+    return Column(
+      children: [
+        Text(
+          value,
+          style: GoogleFonts.montserrat(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+          ),
+        ),
+        Text(
+          label,
+          style: GoogleFonts.montserrat(
+            color: Colors.white.withOpacity(0.7),
+            fontSize: 12,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _fetchWorkoutForUser() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      // Query workouts based on fitness level
+      final snapshot = await FirebaseFirestore.instance
+          .collection('workouts')
+          .where('fitnessLevel', isEqualTo: _userFitnessLevel)
+          .get();
+
+      if (snapshot.docs.isEmpty) {
+        setState(() {
+          _error = 'No workouts found for your fitness level';
+          _isLoading = false;
+        });
+        return;
+      }
+
+      // Get random workout for variety
+      final random = Random();
+      final randomIndex = random.nextInt(snapshot.docs.length);
+      final workoutData = snapshot.docs[randomIndex].data();
+
+      // Create WorkoutModel from the fetched data
+      final workout = WorkoutModel.fromMap(workoutData);
+
+      setState(() {
+        _todayWorkout = workout;
+        _isLoading = false;
+      });
+    } catch (error) {
+      setState(() {
+        _error = 'Failed to load workout: $error';
+        _isLoading = false;
+      });
+      print('Error fetching workout: $error');
+    }
+  }
+
   Widget _buildTodayWorkoutCard() {
+    if (_isLoading) {
+      return _buildWorkoutCardSkeleton(
+        child: const Center(
+          child: CircularProgressIndicator(color: Colors.white),
+        ),
+      );
+    }
+
+    if (_error != null) {
+      return _buildWorkoutCardSkeleton(
+        child: Center(
+          child: Text(
+            _error!,
+            style: GoogleFonts.montserrat(
+              color: Colors.white,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (_todayWorkout == null) {
+      return _buildWorkoutCardSkeleton(
+        child: Center(
+          child: Text(
+            "No workout available",
+            style: GoogleFonts.montserrat(
+              color: Colors.white,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Calculate total workout duration
+    final totalDuration = _todayWorkout!.duration;
+
+    // Calculate estimated calories based on fitness level
+    final calories = _todayWorkout!.caloriesBurned;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -172,11 +289,20 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    "Upper Body Focus",
+                    _todayWorkout!.name,
                     style: GoogleFonts.josefinSans(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
                       fontSize: 22,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _todayWorkout!.category,
+                    style: GoogleFonts.montserrat(
+                      color: Colors.white.withOpacity(0.8),
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14,
                     ),
                   ),
                 ],
@@ -199,9 +325,9 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildWorkoutStat("25", "minutes"),
-              _buildWorkoutStat("8", "exercises"),
-              _buildWorkoutStat("320", "calories"),
+              _buildWorkoutStat(totalDuration.toString(), "minutes"),
+              _buildWorkoutStat(_todayWorkout!.exercises.length.toString(), "exercises"),
+              _buildWorkoutStat(calories.toString(), "calories"),
             ],
           ),
           const SizedBox(height: 20),
@@ -214,8 +340,13 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
             ),
             child: TextButton(
               onPressed: () {
-                // Navigate to workout details
-                //Navigator.pushNamed(context, Routes.workoutDetails);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => WorkoutDetailsPage(workout: _todayWorkout!),
+                  ),
+                );
+
               },
               child: Text(
                 "START WORKOUT",
@@ -232,27 +363,30 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
     );
   }
 
-  Widget _buildWorkoutStat(String value, String label) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: GoogleFonts.montserrat(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
-          ),
+  Widget _buildWorkoutCardSkeleton({required Widget child}) {
+    return Container(
+      width: double.infinity,
+      height: 200,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: AppColors.purpleGradient,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
-        Text(
-          label,
-          style: GoogleFonts.montserrat(
-            color: Colors.white.withOpacity(0.8),
-            fontSize: 12,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryPurple.withOpacity(0.3),
+            blurRadius: 10,
+            spreadRadius: 2,
           ),
-        ),
-      ],
+        ],
+      ),
+      child: child,
     );
   }
+
 
   Widget _buildSectionTitle(String title) {
     return Text(

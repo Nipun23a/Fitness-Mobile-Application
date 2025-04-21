@@ -19,7 +19,7 @@ class _ResourcesScreenState extends State<ResourcesScreen> with SingleTickerProv
   List<dynamic> _fitnessVideos = [];
   List<dynamic> _musicPlaylists = [];
   List<dynamic> _spotifyPlaylists = [];
-  final String _youtubeApiKey = 'AIzaSyAbA0iah278ilALRmQ4hMU4MCjKx3XL9u0';
+  final String _youtubeApiKey = 'AIzaSyBWVWWhasonE9Z_IcorpWHc1jC6n-TzxgI';
 
   @override
   void initState() {

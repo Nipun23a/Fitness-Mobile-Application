@@ -93,6 +93,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
             await prefs.setString('fullName', userData['name'] ?? '');
             await prefs.setString('gender', userData['gender'] ?? '');
             await prefs.setDouble('height', userData['height'] ?? '');
+            await prefs.setString('fitness_level', userData['fitness_level'] ?? '');
             await prefs.setDouble('weight', userData['weight'] ?? '');
             await prefs.setInt('age', userData['age'] ?? '');
 
@@ -162,6 +163,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
           'email': user.email,
           'profileImage': user.photoURL,
           'createdAt': FieldValue.serverTimestamp(),
+
         });
         print("New user created in Firestore: ${user.displayName}");
       }else{

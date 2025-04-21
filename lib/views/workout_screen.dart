@@ -1,3 +1,4 @@
+import 'package:fitness_buddy_mobile/views/workoutdetail_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/constant.dart';
@@ -227,12 +228,10 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                   onPressed: () {
                     // Navigate to personalized plan details
                     if (workouts.isNotEmpty) {
-                      // Navigate to the first workout in the list
-                      // You can implement navigation to workout details here
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text("Starting $selectedLevel workout plan"),
-                          backgroundColor: AppColors.primaryPurple,
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => WorkoutDetailsPage(workout: workouts[0]),
                         ),
                       );
                     }
@@ -439,10 +438,10 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                 child: IconButton(
                   onPressed: () {
                     // Start workout
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text("Starting ${workout.name}"),
-                        backgroundColor: AppColors.primaryPurple,
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => WorkoutDetailsPage(workout: workout),
                       ),
                     );
                   },
